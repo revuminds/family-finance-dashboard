@@ -45,6 +45,7 @@ function apiPost_(e) {
   try {
     if (d.api === 'read') return reply_(apiRead_());
     if (d.api === 'write') return reply_(apiWrite_(d));
+    if (d.api === 'india') return reply_(apiIndia_());
     return reply_({ ok: false, error: 'invalid' });
   } catch (err) {
     return reply_({ ok: false, error: 'server' });
@@ -172,4 +173,30 @@ function apiWrite_(d) {
   }
   rebuildMain();          // redraws every tab (and the ✨ Dashboard) with the new category
   return { ok: true };
+}
+
+// =====================================================================
+//  india — the 'India Summary' tab (IndiaSummary.gs) as sections + tables. Admin-only in the web app.
+//  Read generically from the tab's values + colours, so later changes to the summary show up by themselves.
+// =====================================================================
+function apiIndia_() {
+  const sh = SpreadsheetApp.getActive().getSheetByName('India Summary');
+  if (!sh) return { ok: false, error: 'noindia' };
+  const last = Math.min(sh.getLastRow(), 600), W = 10;
+  if (last < 1) return { ok: true, updated: new Date().toISOString(), sections: [] };
+  const rg = sh.getRange(1, 1, last, W);
+  const vals = rg.getDisplayValues(), bgs = rg.getBackgrounds(), fcs = rg.getFontColors();
+  const trim = r => { let n = r.length; while (n > 0 && String(r[n - 1]).trim() === '') n--; return r.slice(0, n).map(v => String(v).trim()); };
+  const sections = [];
+  let sec = null, block = null;
+  for (let i = 1; i < last; i++) {                       // row 1 = tab title
+    const bg = String(bgs[i][0]).toLowerCase(), row = trim(vals[i]);
+    if (bg === '#274e13') { sec = { title: row[0] || '', blocks: [] }; sections.push(sec); block = null; continue; }
+    if (!sec || !row.length) continue;
+    if (bg === '#d9ead3') { block = { head: row, rows: [] }; sec.blocks.push(block); continue; }
+    if (row.length === 1 && String(fcs[i][0]).toLowerCase() === '#666666') { sec.blocks.push({ note: row[0] }); block = null; continue; }
+    if (block) block.rows.push(row);
+    else sec.blocks.push({ note: row.join(' · '), strong: true });
+  }
+  return { ok: true, updated: new Date().toISOString(), sections };
 }

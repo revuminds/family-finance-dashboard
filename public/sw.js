@@ -1,6 +1,6 @@
 // Offline = last loaded data. Network first everywhere; cache only as a fallback.
-const V = 'ff-v1';
-const SHELL = ['/', '/admin', '/app.css?v=1', '/shared.js?v=1', '/app.js?v=1', '/admin.js?v=1', '/manifest.webmanifest', '/icons/icon-192.png'];
+const V = 'ff-v2';
+const SHELL = ['/', '/admin', '/app.css?v=2', '/shared.js?v=2', '/app.js?v=2', '/admin.js?v=1', '/india', '/india.js?v=1', '/manifest.webmanifest', '/icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(V).then((c) => Promise.all(SHELL.map((u) => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
@@ -17,7 +17,7 @@ function marked(res) {
 self.addEventListener('fetch', (e) => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
-  const isApi = url.pathname === '/api/data' || url.pathname === '/api/me';
+  const isApi = url.pathname === '/api/data' || url.pathname === '/api/me' || url.pathname === '/api/india';
   if (url.pathname.startsWith('/api/') && !isApi) return;
   const cacheKey = isApi ? url.pathname : req;
   e.respondWith(

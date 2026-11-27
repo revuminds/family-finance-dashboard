@@ -66,7 +66,7 @@
         ${d ? `<label class="sr" style="position:absolute;left:-9999px" for="per">Period</label><select id="per" class="btn">${opts}</select>` : ''}
         <button class="btn primary" id="refresh"${S.loading ? ' disabled' : ''}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path><path d="M21 3v5h-5"></path></svg>${S.loading ? 'Refreshing…' : 'Refresh'}</button>
         <button class="btn" data-theme-btn id="theme"></button>
-        ${S.me && S.me.role === 'admin' ? '<a class="btn" href="/admin">Admin</a>' : ''}
+        ${S.me && S.me.india ? '<a class="btn" href="/india">India</a>' : ''}${S.me && S.me.role === 'admin' ? '<a class="btn" href="/admin">Admin</a>' : ''}
         <div class="upd" id="upd">${d ? 'Updated ' + esc(FF.ago(d.updated)) : ''}</div>
       </div>
     </header>
